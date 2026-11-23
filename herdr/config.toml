@@ -25,6 +25,12 @@ show_agent_labels_on_pane_borders = true
 agent_panel_sort = "priority"
 prompt_new_tab_name = false
 
+# claude-swap account and its Fable, 5h and 7d budget at the right edge of the
+# tab bar, so it stays in view in every space. install.sh links the script.
+tab_bar_right = [
+  { type = "command", command = "~/.config/herdr/cswap-status.sh", interval_seconds = 30, timeout_seconds = 15 },
+]
+
 [keys]
 prefix = "ctrl+a"
 
