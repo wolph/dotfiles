@@ -13,8 +13,14 @@
   unrelated work (removed 2026-11-13).
 - A task is completed only when its description carries a line
   `Verified: <check> -> <result>` or `Unverified: <reason>`. A TaskCompleted
-  hook rejects anything else. Write the line with TaskUpdate first.
-  Why: the verification rule above was prose. The hook makes it a gate.
+  hook rejects anything else. Write the line in a TaskUpdate call that sets
+  only the description, then complete the task in a second call that sets
+  only the status.
+  Why: the verification rule above was prose. The hook makes it a gate. The
+  hook sees the description as it was before the call, so a single call
+  that sets both is rejected whole and its new description is discarded.
+  Sessions retried that call until they gave up and left the task
+  in_progress, so Ctrl+T kept showing finished work (found 2026-11-29).
 - Work left unfinished at the end of a session goes into the remember notes,
   not into a task list for a later session. A new session starts from the
   user's request. /open reports git, GitHub and the remember notes when the
