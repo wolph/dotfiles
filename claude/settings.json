@@ -128,7 +128,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
+            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || ! PATH=/opt/homebrew/bin:\"$PATH\" command -v python3 >/dev/null || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
             "timeout": 5
           }
         ]
@@ -183,7 +183,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
+            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || ! PATH=/opt/homebrew/bin:\"$PATH\" command -v python3 >/dev/null || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
             "timeout": 5
           }
         ]
@@ -192,7 +192,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/audit_guard.py\" ] || PATH=/opt/homebrew/bin:\"$PATH\" gtimeout --kill-after=3 25 python3 \"$HOME/workspace/ai/scripts/resource_guard/audit_guard.py\" --apply --budget-seconds 20 >/dev/null",
+            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/audit_guard.py\" ] || ! PATH=/opt/homebrew/bin:\"$PATH\" command -v gtimeout >/dev/null || PATH=/opt/homebrew/bin:\"$PATH\" gtimeout --kill-after=3 25 python3 \"$HOME/workspace/ai/scripts/resource_guard/audit_guard.py\" --apply --budget-seconds 20 >/dev/null",
             "timeout": 30
           }
         ]
@@ -203,7 +203,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
+            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || ! PATH=/opt/homebrew/bin:\"$PATH\" command -v python3 >/dev/null || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
             "timeout": 5
           }
         ]
@@ -214,7 +214,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
+            "command": "[ ! -e \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" ] || ! PATH=/opt/homebrew/bin:\"$PATH\" command -v python3 >/dev/null || PATH=/opt/homebrew/bin:\"$PATH\" python3 \"$HOME/workspace/ai/scripts/resource_guard/claude_guard.py\" --hook",
             "timeout": 5
           }
         ]
