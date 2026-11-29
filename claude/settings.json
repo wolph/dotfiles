@@ -69,6 +69,15 @@
             "command": "rtk hook claude"
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/ask-user-notes.py"
+          }
+        ]
       }
     ],
     "PostToolUse": [

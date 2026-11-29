@@ -95,6 +95,7 @@ ln -sfn "$PWD/claude/settings.json" "$settings"
 ln -sf "$PWD/claude/statusline.js" "$HOME/.claude/statusline.js"
 ln -sf "$PWD/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 ln -sf "$PWD/claude/hooks/block-secrets.sh" "$HOME/.claude/hooks/block-secrets.sh"
+ln -sf "$PWD/claude/hooks/ask-user-notes.py" "$HOME/.claude/hooks/ask-user-notes.py"
 # Generate CLAUDE.md / AGENTS.md / GEMINI.md from the shared base + per-tool overrides.
 "$PWD/bin/sync-agent-config"
 # Codex rewrites its config.toml itself, so the shared keys are merged in
