@@ -127,6 +127,19 @@ expect_status 0 "syntax passes valid sh" "$SCAN_BIN" syntax "$TMPDIR/fine.sh"
 expect_status 0 "syntax skips non-shell files" "$SCAN_BIN" syntax "$TMPDIR/notes.txt"
 expect_status 0 "syntax with no files is clean" "$SCAN_BIN" syntax
 
+# A .sh file is checked by the shell its shebang names. On Linux sh is
+# dash, which rejects bash arrays, so a stub sh plays dash here and the
+# test behaves the same on macOS, where sh is bash.
+mkdir -p "$TMPDIR/dash-bin"
+printf '#!/bin/bash\nif [ "$1" = -n ] && grep -q "=(" "$2"; then echo "Syntax error: \\"(\\" unexpected" >&2; exit 2; fi\nexec /bin/sh "$@"\n' > "$TMPDIR/dash-bin/sh"
+chmod +x "$TMPDIR/dash-bin/sh"
+printf '#!/usr/bin/env bash\nfiles=(a b)\necho "${files[0]}"\n' > "$TMPDIR/arrays.sh"
+printf '#!/bin/sh\nfiles=(a b)\n' > "$TMPDIR/posix-arrays.sh"
+expect_status 0 "syntax checks a bash-shebang .sh file with bash" \
+    env PATH="$TMPDIR/dash-bin:$PATH" "$SCAN_BIN" syntax "$TMPDIR/arrays.sh"
+expect_status 1 "syntax checks a sh-shebang .sh file with sh" \
+    env PATH="$TMPDIR/dash-bin:$PATH" "$SCAN_BIN" syntax "$TMPDIR/posix-arrays.sh"
+
 if command -v lefthook > /dev/null 2>&1; then
   make_repo "$TMPDIR/hook-repo"
   mkdir -p "$TMPDIR/hook-repo/bin"

@@ -195,20 +195,18 @@ scan_syntax() {
     for f in "$@"; do
         [ -f "$f" ] || continue
         shebang="$(head -n 1 -- "$f" 2> /dev/null)" || shebang=''
-        case "${f:t}" in
-            (*.zsh|_zshrc|_zprofile|_zshenv)
-                check_zsh "$f" || fails=$(( fails + 1 ))
-                continue
-                ;;
-            (*.sh)
-                check_sh "$f" || fails=$(( fails + 1 ))
-                continue
-                ;;
-        esac
+        # The shebang names the shell that runs the file, so it decides
+        # before the extension. A bash script named *.sh checked with sh -n
+        # passes on macOS, where sh is bash, and fails on Linux, where sh is
+        # dash and rejects bash arrays.
         case "$shebang" in
-            ('#!'*zsh*)  check_zsh "$f"  || fails=$(( fails + 1 )) ;;
-            ('#!'*bash*) check_bash "$f" || fails=$(( fails + 1 )) ;;
-            ('#!'*sh*)   check_sh "$f"   || fails=$(( fails + 1 )) ;;
+            ('#!'*zsh*)  check_zsh "$f"  || fails=$(( fails + 1 )); continue ;;
+            ('#!'*bash*) check_bash "$f" || fails=$(( fails + 1 )); continue ;;
+            ('#!'*sh*)   check_sh "$f"   || fails=$(( fails + 1 )); continue ;;
+        esac
+        case "${f:t}" in
+            (*.zsh|_zshrc|_zprofile|_zshenv) check_zsh "$f" || fails=$(( fails + 1 )) ;;
+            (*.sh)                           check_sh "$f"  || fails=$(( fails + 1 )) ;;
         esac
     done
     if (( fails )); then
