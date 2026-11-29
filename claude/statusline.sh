@@ -6,8 +6,13 @@
 # ~/.claude/tasks/session-<first 8 of session_id>, or
 # ~/.claude/tasks/$CLAUDE_CODE_TASK_LIST_ID when something exported it.
 #
+# The upstream line comes from herdr-agent-quota when its binary exists and
+# from claude/statusline.js otherwise, so a machine without herdr still gets
+# a status line instead of a blank one.
+#
 # Overrides, for tests: CLAUDE_STATUSLINE_UPSTREAM (the upstream command,
-# run with bash -c and the JSON on its stdin) and CLAUDE_TASKS_DIR.
+# run with bash -c and the JSON on its stdin), CLAUDE_STATUSLINE_HERDR_BIN,
+# CLAUDE_STATUSLINE_FALLBACK (the command without herdr) and CLAUDE_TASKS_DIR.
 #
 # A later `herdr-agent-quota configure claude` run overwrites
 # statusLine.command in ~/.claude/settings.json with its own binary and backs
@@ -16,7 +21,15 @@
 # place to change when herdr changes its invocation.
 set -u
 
-UPSTREAM="${CLAUDE_STATUSLINE_UPSTREAM:-HERDR_PLUGIN_STATE_DIR=\"\$HOME/.local/state/herdr/plugins/herdr-agent-quota\" \"\$HOME/workspace/herdr-agent-quota/target/release/herdr-agent-quota\" claude-statusline}"
+HERDR_BIN="${CLAUDE_STATUSLINE_HERDR_BIN:-$HOME/workspace/herdr-agent-quota/target/release/herdr-agent-quota}"
+FALLBACK="${CLAUDE_STATUSLINE_FALLBACK:-node \"\$HOME/.claude/statusline.js\"}"
+if [ -n "${CLAUDE_STATUSLINE_UPSTREAM:-}" ]; then
+    UPSTREAM="$CLAUDE_STATUSLINE_UPSTREAM"
+elif [ -x "$HERDR_BIN" ]; then
+    UPSTREAM="HERDR_PLUGIN_STATE_DIR=\"\$HOME/.local/state/herdr/plugins/herdr-agent-quota\" \"$HERDR_BIN\" claude-statusline"
+else
+    UPSTREAM="$FALLBACK"
+fi
 TASKS_DIR="${CLAUDE_TASKS_DIR:-$HOME/.claude/tasks}"
 COLS="${COLUMNS:-80}"
 

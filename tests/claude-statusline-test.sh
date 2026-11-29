@@ -84,6 +84,22 @@ CLAUDE_STATUSLINE_UPSTREAM='cat >/dev/null; printf UPSTREAM-LINE' run repo-alpha
 line1="$(sed -n 1p <<< "$out")"
 [ "$lines" = 2 ] && [ "$line1" = "UPSTREAM-LINE" ] && echo "ok upstream without trailing newline still gets its own row" || fail "upstream without newline: $out"
 
+# Without the override the script picks herdr when its binary exists and the
+# fallback command otherwise, so a machine without herdr still gets a line.
+out="$(printf '%s' "$INPUT" | env -u CLAUDE_STATUSLINE_UPSTREAM \
+    CLAUDE_STATUSLINE_HERDR_BIN="$TMPDIR/no-such-herdr" \
+    CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' \
+    CLAUDE_CODE_TASK_LIST_ID=repo-empty COLUMNS=80 bash "$SCRIPT" 2>&1)" || true
+[ "$out" = "FALLBACK-LINE" ] && echo "ok missing herdr binary uses the fallback line" || fail "missing herdr fallback: '$out'"
+
+printf '#!/bin/sh\ncat >/dev/null; echo HERDR-LINE\n' > "$TMPDIR/fake-herdr"
+chmod +x "$TMPDIR/fake-herdr"
+out="$(printf '%s' "$INPUT" | env -u CLAUDE_STATUSLINE_UPSTREAM \
+    CLAUDE_STATUSLINE_HERDR_BIN="$TMPDIR/fake-herdr" \
+    CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' \
+    CLAUDE_CODE_TASK_LIST_ID=repo-empty COLUMNS=80 bash "$SCRIPT" 2>&1)" || true
+[ "$out" = "HERDR-LINE" ] && echo "ok present herdr binary is preferred over the fallback" || fail "herdr preferred: '$out'"
+
 if [ "$failures" -ne 0 ]; then
     echo "$failures check(s) failed"
     exit 1
