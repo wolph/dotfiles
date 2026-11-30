@@ -11,6 +11,10 @@
   Why: a list shared per repository was used by every concurrent session in
   that repository and kept old sessions' tasks, so new sessions started on
   unrelated work (removed 2026-11-13).
+- Delete a task that no longer applies (TaskUpdate status "deleted")
+  instead of leaving it pending.
+  Why: user instruction 2026-11-29. Stale tasks stay on screen in Ctrl+T,
+  which costs space, on the phone most of all.
 - A task is completed only when its description carries a line
   `Verified: <check> -> <result>` or `Unverified: <reason>`. A TaskCompleted
   hook rejects anything else. Write the line in a TaskUpdate call that sets
