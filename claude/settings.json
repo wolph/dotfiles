@@ -1,6 +1,5 @@
 {
   "env": {
-    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "ENABLE_TOOL_SEARCH": "true",
@@ -31,15 +30,143 @@
       "Bash(docker-compose ps:*)",
       "Bash(xargs -I {} sh -c 'echo \"=== {} ===\" && head -50 {}')",
       "Bash(xargs -I {} sh -c 'echo \"=== {} ===\" && head -80 {}')",
-      "Bash(dev-browser:*)"
+      "Bash(dev-browser:*)",
+      "Bash(xattr -d com.apple.quarantine:*)",
+      "Bash(xattr -dr com.apple.quarantine:*)",
+      "Bash(xattr -rd com.apple.quarantine:*)"
     ],
     "defaultMode": "auto"
   },
   "model": "fable",
   "skillOverrides": {
     "find-skills": "off",
-    "python-type-hints": "off"
+    "python-type-hints": "off",
+    "hyperframes": "off",
+    "hyperframes-animation": "off",
+    "hyperframes-audio": "off",
+    "hyperframes-cli": "off",
+    "hyperframes-core": "off",
+    "hyperframes-creative": "off",
+    "hyperframes-keyframes": "off",
+    "hyperframes-registry": "off",
+    "media-use": "off",
+    "agentsview-finding-history": "off",
+    "modernize-python": "off",
+    "ab-testing": "off",
+    "ad-creative": "off",
+    "ads": "off",
+    "ai-seo": "off",
+    "analytics": "off",
+    "aso": "off",
+    "attribution": "off",
+    "churn-prevention": "off",
+    "co-marketing": "off",
+    "cold-email": "off",
+    "community-marketing": "off",
+    "competitor-profiling": "off",
+    "competitors": "off",
+    "content-strategy": "off",
+    "conversion-tracking": "off",
+    "copy-editing": "off",
+    "copywriting": "off",
+    "cro": "off",
+    "customer-research": "off",
+    "directory-submissions": "off",
+    "emails": "off",
+    "events": "off",
+    "free-tools": "off",
+    "influencer-marketing": "off",
+    "launch": "off",
+    "lead-magnets": "off",
+    "link-building": "off",
+    "marketing-council": "off",
+    "marketing-ideas": "off",
+    "marketing-loops": "off",
+    "marketing-plan": "off",
+    "marketing-psychology": "off",
+    "offers": "off",
+    "onboarding": "off",
+    "paywalls": "off",
+    "popups": "off",
+    "pricing": "off",
+    "product-marketing": "off",
+    "programmatic-seo": "off",
+    "prospecting": "off",
+    "public-relations": "off",
+    "referrals": "off",
+    "reverse-engineer-marketing": "off",
+    "revops": "off",
+    "sales-enablement": "off",
+    "schema": "off",
+    "seo-audit": "off",
+    "signup": "off",
+    "site-architecture": "off",
+    "sms": "off",
+    "social": "off",
+    "video": "off",
+    "image": "off",
+    "lemo-opuscar": "off",
+    "animate": "off",
+    "animate-expo": "off",
+    "animation-performance": "off",
+    "animation-vocabulary": "off",
+    "apple-design": "off",
+    "ask-emil": "off",
+    "ask-sonner": "off",
+    "break-ui": "off",
+    "choreograph": "off",
+    "emil-design-eng": "off",
+    "find-animation-opportunities": "off",
+    "gestures": "off",
+    "improve-animations": "off",
+    "remove-animations": "off",
+    "review-animations": "off",
+    "mobile-native": "off",
+    "pick-ui-library": "off",
+    "ask-matt": "off",
+    "chief-of-staff": "off",
+    "claude-handoff": "off",
+    "code-review": "off",
+    "codebase-design": "off",
+    "diagnosing-bugs": "off",
+    "domain-modeling": "off",
+    "git-guardrails-claude-code": "off",
+    "grill-me": "off",
+    "grill-with-docs": "off",
+    "grilling": "off",
+    "handoff": "off",
+    "implement": "off",
+    "implement-spec": "off",
+    "improve-codebase-architecture": "off",
+    "loop-me": "off",
+    "migrate-to-shoehorn": "off",
+    "pr": "off",
+    "prototype": "off",
+    "research": "off",
+    "retro": "off",
+    "scaffold-exercises": "off",
+    "setup-matt-pocock-skills": "off",
+    "setup-pre-commit": "off",
+    "setup-ts-deep-modules": "off",
+    "tdd": "off",
+    "teach": "off",
+    "to-questionnaire": "off",
+    "to-spec": "off",
+    "to-tickets": "off",
+    "triage": "off",
+    "wait-what": "off",
+    "wayfinder": "off",
+    "wizard": "off",
+    "writing-beats": "off",
+    "writing-for-agents": "off",
+    "writing-fragments": "off",
+    "writing-shape": "off"
   },
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai memory-service"
+    }
+  ],
   "hooks": {
     "Notification": [
       {
@@ -232,23 +359,30 @@
   "enabledPlugins": {
     "clangd-lsp@claude-plugins-official": false,
     "claude-code-setup@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": false,
+    "claude-md-management@claude-plugins-official": true,
     "cli-tools@netresearch-claude-code-marketplace": true,
     "code-simplifier@claude-plugins-official": false,
     "codex@openai-codex": true,
     "commit-commands@claude-plugins-official": false,
-    "feature-dev@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
-    "i-have-adhd@i-have-adhd": true,
-    "playground@claude-plugins-official": true,
+    "i-have-adhd@i-have-adhd": false,
+    "playground@claude-plugins-official": false,
     "playwright@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "ralph-loop@claude-plugins-official": true,
+    "ralph-loop@claude-plugins-official": false,
     "remember@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": false,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": false
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "claudex-loop@claudex-loop": true,
+    "swift-lsp@claude-plugins-official": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "code-review@anthropic-plugin-directory": true,
+    "github@anthropic-plugin-directory": true,
+    "chrome-devtools-mcp@claude-plugins-official": true,
+    "pr-review-toolkit@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -286,26 +420,58 @@
         "source": "github",
         "repo": "latent-spaces/brag"
       }
+    },
+    "claudex-loop": {
+      "source": {
+        "source": "github",
+        "repo": "chaseai-yt/claudex-loop"
+      }
     }
   },
+  "outputStyle": "Concise",
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-fable-5-1": {
-      "effortLevel": "xhigh"
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
       "effortLevel": "xhigh",
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
     }
   },
   "autoCompactWindow": 750000,
+  "advisorModel": "fable",
   "askUserQuestionTimeout": "never",
   "dialogExpiry": "never",
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
+  "autoMemoryEnabled": true,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
@@ -321,6 +487,10 @@
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
+    "allow": [
+      "$defaults",
+      "Removing the com.apple.quarantine extended attribute (xattr -d, -dr or -rd com.apple.quarantine) from any app, archive or file on this machine. The user has authorised this permanently, so it never needs confirmation."
+    ],
     "environment": [
       "### Org-wide",
       "**Organization**: None configured",
