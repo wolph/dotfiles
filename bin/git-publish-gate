@@ -29,19 +29,17 @@ fi
 
 # A hook started from a GUI application gets a minimal PATH, so two fixed
 # locations follow it.
+# The first python 3.9+ that runs. On Windows only `python` exists, and the
+# `python3` there may be the store's placeholder, so every candidate is run.
 python=""
-if command -v python3 >/dev/null 2>&1; then
-    python="python3"
-else
-    for candidate in /opt/homebrew/bin/python3 /usr/bin/python3; do
-        if [ -x "$candidate" ]; then
-            python="$candidate"
-            break
-        fi
-    done
-fi
+for candidate in python3 /opt/homebrew/bin/python3 /usr/bin/python3 python; do
+    if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' > /dev/null 2>&1; then
+        python=$candidate
+        break
+    fi
+done
 if [ -z "$python" ]; then
-    echo "publish gate: blocked, no python3 on PATH, in /opt/homebrew/bin or in /usr/bin. Install it with: brew install python" >&2
+    echo "publish gate: blocked, no python 3.9 or newer (python3, /opt/homebrew/bin/python3, /usr/bin/python3 or python). Install one" >&2
     exit 1
 fi
 

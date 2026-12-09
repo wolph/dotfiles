@@ -15,7 +15,7 @@ input=$(cat)
 # Cheap exit for the bulk of the commands. Starting python costs more than
 # everything else here together.
 case "$input" in
-    *git* | *hub* | *gh* | *pytest*) ;;
+    *git* | *hub* | *gh* | *pytest* | *GIT_* | *PUBLISH_GATE* | *BASH_GATE*) ;;
     *) exit 0 ;;
 esac
 
@@ -28,15 +28,17 @@ deny() {
 governed() {
     printf '%s' "$input" | grep -Eq \
         -e '(git|hub)[^|;&]*[^[:alnum:]_](commit|push|tag|merge)([^[:alnum:]_-]|$)' \
-        -e 'gh([[:space:]]|\\[tn])+(pr|issue|release|api|repo|gist)[^[:alnum:]_-]' \
+        -e '(^|[^[:alnum:]_])gh([[:space:]]|\\[tn])[^|;&]*(pr|issue|release|api|repo|gist)([^[:alnum:]_-]|$)' \
         -e 'pytest[^;]*\|[[:space:]]*(tail|head)'
 }
 
 checker="${BASH_GATE_CHECKER:-$HOME/workspace/ai/hooks/bash-gate.py}"
 
+# The first python 3.9+ that runs. On Windows only `python` exists, and the
+# `python3` there may be the store's placeholder, so every candidate is run.
 python=""
-for candidate in "$(command -v python3 2>/dev/null)" /opt/homebrew/bin/python3 /usr/bin/python3; do
-    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+for candidate in python3 /opt/homebrew/bin/python3 /usr/bin/python3 python; do
+    if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 9))' > /dev/null 2>&1; then
         python=$candidate
         break
     fi

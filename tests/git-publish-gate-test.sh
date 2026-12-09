@@ -110,7 +110,7 @@ if [ -x /opt/homebrew/bin/python3 ] || [ -x /usr/bin/python3 ]; then
     expect "the fallback python3 ran the checker" out "arguments=commit-msg|message"
 else
     check "no python3 anywhere blocks" 1 env PATH="$TMPDIR/empty-bin" "$STUB" commit-msg message
-    expect "no python3 anywhere says so" err "no python3 on PATH"
+    expect "no python anywhere says so" err "no python 3.9 or newer"
 fi
 
 # Through git itself: a ~/ path in hook.<name>.command expands with HOME, the
