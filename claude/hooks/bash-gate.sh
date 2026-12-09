@@ -15,7 +15,7 @@ input=$(cat)
 # Cheap exit for the bulk of the commands. Starting python costs more than
 # everything else here together.
 case "$input" in
-    *git* | *hub\ * | *gh\ * | *pytest*) ;;
+    *git* | *hub* | *gh* | *pytest*) ;;
     *) exit 0 ;;
 esac
 
@@ -28,7 +28,7 @@ deny() {
 governed() {
     printf '%s' "$input" | grep -Eq \
         -e '(git|hub)[^|;&]*[^[:alnum:]_](commit|push|tag|merge)([^[:alnum:]_-]|$)' \
-        -e 'gh[[:space:]]+(pr|issue|release|api|repo|gist)[^[:alnum:]_-]' \
+        -e 'gh([[:space:]]|\\[tn])+(pr|issue|release|api|repo|gist)[^[:alnum:]_-]' \
         -e 'pytest[^;]*\|[[:space:]]*(tail|head)'
 }
 

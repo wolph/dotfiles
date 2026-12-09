@@ -22,6 +22,8 @@ DENIED: list[str] = [
     "/p/.ssh/id_rsa",
     "/p/.ssh/id_ed25519",
     "/p/.ssh/id_ecdsa",
+    "/p/SERVER.PEM",
+    "/p/.ssh/ID_RSA",
 ]
 ALLOWED: list[str] = [
     "/p/.ssh/id_ed25519.pub",
