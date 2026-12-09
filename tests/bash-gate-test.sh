@@ -73,6 +73,7 @@ run_case "missing checks: push is denied"            "$MISSING" "git push origin
 run_case "missing checks: tag is denied"             "$MISSING" "git tag -a v1.0 -m spam"                deny
 run_case "missing checks: gh pr is denied"           "$MISSING" "gh pr merge 12 --squash"                deny
 run_case "missing checks: gh with a tab is denied"   "$MISSING" "$(printf 'gh\tpr merge 12')"           deny
+run_case "missing checks: gh after a newline is denied" "$MISSING" "$(printf 'echo spam\ngh pr merge 7')"     deny
 run_case "missing checks: gh api is denied"          "$MISSING" "gh api repos/spam/eggs/issues/1"        deny
 run_case "missing checks: pytest pipe is denied"     "$MISSING" "uv run pytest -q 2>&1 | tail -3"        deny
 run_case "missing checks: status passes"             "$MISSING" "git status --short"                     pass
