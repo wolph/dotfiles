@@ -96,6 +96,8 @@ ln -sf "$PWD/claude/statusline.js" "$HOME/.claude/statusline.js"
 ln -sf "$PWD/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 ln -sf "$PWD/claude/hooks/block-secrets.sh" "$HOME/.claude/hooks/block-secrets.sh"
 ln -sf "$PWD/claude/hooks/ask-user-notes.py" "$HOME/.claude/hooks/ask-user-notes.py"
+ln -sf "$PWD/claude/hooks/no-desktop-files.sh" "$HOME/.claude/hooks/no-desktop-files.sh"
+ln -sf "$PWD/claude/hooks/bash-gate.sh" "$HOME/.claude/hooks/bash-gate.sh"
 # Generate CLAUDE.md / AGENTS.md / GEMINI.md from the shared base + per-tool overrides.
 "$PWD/bin/sync-agent-config"
 # Codex rewrites its config.toml itself, so the shared keys are merged in
@@ -122,6 +124,18 @@ if [ -x "$HOME/workspace/ai/install.sh" ]; then
 else
     echo "WARNING: $HOME/workspace/ai is missing; the agent-roster and task-gate"
     echo "         hooks in ~/.claude/settings.json will fail until it is cloned."
+fi
+
+# The publish gate: three hooks from _gitconfig that run in every repository
+# on this machine. They need git 2.54 or newer (hooks defined in the config)
+# and the checks from the ai repo. Git says nothing when it is too old to run
+# them, so say it here.
+if ! git hook list pre-push 2> /dev/null | grep -q publish-gate; then
+    echo "WARNING: the git publish gate is NOT active. $(git --version) does not run"
+    echo "         hooks from the git config: install git 2.54 or newer."
+elif [ ! -f "$HOME/workspace/ai/hooks/git-publish-gate.py" ]; then
+    echo "WARNING: the git publish gate has no checks. Every commit and push fails"
+    echo "         until $HOME/workspace/ai is cloned."
 fi
 
 # Tool installs below never assume sudo, brew, or writable system dirs:

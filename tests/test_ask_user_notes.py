@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -11,10 +12,20 @@ REPO_ROOT: Path = Path(__file__).resolve().parents[1]
 HOOK: Path = REPO_ROOT / "claude" / "hooks" / "ask-user-notes.py"
 
 
-def run_hook(stdin: str) -> subprocess.CompletedProcess[str]:
+BRIDGE_ENV: str = "CLAUDE_CODE_BRIDGE_SESSION_ID"
+
+
+def run_hook(
+    stdin: str, bridge: str | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run the hook with the bridge variable removed, or set to `bridge`."""
+    env: dict[str, str] = {k: v for k, v in os.environ.items() if k != BRIDGE_ENV}
+    if bridge is not None:
+        env[BRIDGE_ENV] = bridge
     return subprocess.run(
         [sys.executable, str(HOOK)],
         input=stdin,
+        env=env,
         capture_output=True,
         text=True,
         check=False,
@@ -144,6 +155,42 @@ class AskUserNotesTests(unittest.TestCase):
         self.assertEqual(
             output["hookSpecificOutput"]["updatedInput"]["metadata"], {"source": "test"}
         )
+
+    def test_bridge_session_emits_nothing(self) -> None:
+        question: dict[str, Any] = {
+            "question": "Which?",
+            "header": "Pick",
+            "options": [option("A", "a"), option("B", "b")],
+        }
+        result: subprocess.CompletedProcess[str] = run_hook(
+            payload([question]), bridge="session_abc"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_empty_bridge_variable_still_adds_previews(self) -> None:
+        question: dict[str, Any] = {
+            "question": "Which?",
+            "header": "Pick",
+            "options": [option("A", "a"), option("B", "b")],
+        }
+        result: subprocess.CompletedProcess[str] = run_hook(
+            payload([question]), bridge=""
+        )
+        output: dict[str, Any] = json.loads(result.stdout)
+        options: list[dict[str, Any]] = output["hookSpecificOutput"]["updatedInput"][
+            "questions"
+        ][0]["options"]
+        self.assertEqual(options[0]["preview"], "**A**\n\na")
+
+    def test_absent_bridge_variable_adds_previews(self) -> None:
+        question: dict[str, Any] = {
+            "question": "Which?",
+            "header": "Pick",
+            "options": [option("A", "a"), option("B", "b")],
+        }
+        result: subprocess.CompletedProcess[str] = run_hook(payload([question]))
+        self.assertIn("updatedInput", result.stdout)
 
 
 if __name__ == "__main__":

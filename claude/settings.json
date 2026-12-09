@@ -5,6 +5,11 @@
     "ENABLE_TOOL_SEARCH": "true",
     "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
   },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
@@ -37,7 +42,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "fable",
+  "model": "opus",
   "skillOverrides": {
     "find-skills": "off",
     "python-type-hints": "off",
@@ -206,6 +211,24 @@
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/ask-user-notes.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/no-desktop-files.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/bash-gate.sh"
           }
         ]
       }
@@ -521,10 +544,5 @@
       "**Trusted repo**: ~ — no git remotes configured and no tracked files; this is the Claude Code starting directory but is not itself a populated git project",
       "**Org-specific CLIs**: None configured — routine non-standard CLIs observed: rtk, strings, uv, herdr, pmset, readlink, rmdir, setopt, test"
     ]
-  },
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
   }
 }

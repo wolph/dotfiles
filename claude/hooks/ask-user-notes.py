@@ -9,15 +9,26 @@ as `updatedInput`. It sets no permissionDecision, so the dialog still asks.
 
 multiSelect questions are left alone: Claude Code rejects previews there, so
 they cannot get a notes field.
+
+In a session mirrored to another device (CLAUDE_CODE_BRIDGE_SESSION_ID set to
+a non-empty value) Claude Code refuses any question that carries previews, so
+the hook emits nothing there.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from typing import Any
 
 TOOL_NAME: str = "AskUserQuestion"
+BRIDGE_ENV: str = "CLAUDE_CODE_BRIDGE_SESSION_ID"
+
+
+def is_bridge_session() -> bool:
+    """Mirrored sessions reject previews, so the hook must stay out of them."""
+    return bool(os.environ.get(BRIDGE_ENV))
 
 
 def build_preview(option: dict[str, Any]) -> str:
@@ -72,6 +83,8 @@ def rewrite(payload: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def main() -> int:
+    if is_bridge_session():
+        return 0
     try:
         payload: Any = json.load(sys.stdin)
     except json.JSONDecodeError as error:

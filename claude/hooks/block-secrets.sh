@@ -1,8 +1,10 @@
 #!/bin/bash
+# PreToolUse hook on Edit|Write: deny edits to secret and key files by name.
 INPUT=$(cat)
-FILE=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
-BASENAME=$(basename "$FILE")
-if echo "$BASENAME" | grep -qE '^\.(env|pem|key)$|^\.env\.|^credentials|^secrets'; then
+FILE=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // empty')
+BASENAME=${FILE##*/}
+PATTERN='^\.(env|pem|key)$|^\.env\.|^credentials|^secrets|\.(pem|key|p12|pfx)$|^id_(rsa|ed25519|ecdsa)$'
+if [[ -n "$BASENAME" && "$BASENAME" =~ $PATTERN ]]; then
   jq -n '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",

@@ -1,0 +1,48 @@
+#!/bin/sh
+# Entry point of the publish gate for git hooks defined in the global config:
+#
+#   [hook "publish-gate-commit-msg"]
+#       event = commit-msg
+#       command = ~/bin/git-publish-gate commit-msg
+#
+# Git appends the arguments of the hook, so this runs as
+# `git-publish-gate <event> [hook arguments]` in every repository on the
+# machine, next to the hooks of the repository itself. The checks live in a
+# private repository. This stub finds the checker and a python3 and hands
+# over, arguments and stdin untouched.
+#
+# It fails closed: without the checker or without python3 the commit or push
+# is blocked. An event it does not know exits 0, so a config line for a later
+# event cannot break git.
+set -eu
+
+case "${1:-}" in
+    commit-msg | pre-commit | pre-push) ;;
+    *) exit 0 ;;
+esac
+
+checker="${PUBLISH_GATE_CHECKER:-$HOME/workspace/ai/hooks/git-publish-gate.py}"
+if [ ! -f "$checker" ]; then
+    echo "publish gate: blocked, no checker at $checker. Clone the private ai repository to ~/workspace/ai." >&2
+    exit 1
+fi
+
+# A hook started from a GUI application gets a minimal PATH, so two fixed
+# locations follow it.
+python=""
+if command -v python3 >/dev/null 2>&1; then
+    python="python3"
+else
+    for candidate in /opt/homebrew/bin/python3 /usr/bin/python3; do
+        if [ -x "$candidate" ]; then
+            python="$candidate"
+            break
+        fi
+    done
+fi
+if [ -z "$python" ]; then
+    echo "publish gate: blocked, no python3 on PATH, in /opt/homebrew/bin or in /usr/bin. Install it with: brew install python" >&2
+    exit 1
+fi
+
+exec "$python" "$checker" "$@"

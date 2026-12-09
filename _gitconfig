@@ -154,3 +154,16 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
+# The publish gate: keeps attribution lines, agent branch names and session
+# notes out of public repositories. Git 2.54+ runs these next to the hooks of
+# each repository. A repository that is really private opts out of the path
+# and branch checks with: git config publishgate.private true
+[hook "publish-gate-commit-msg"]
+	event = commit-msg
+	command = ~/bin/git-publish-gate commit-msg
+[hook "publish-gate-pre-commit"]
+	event = pre-commit
+	command = ~/bin/git-publish-gate pre-commit
+[hook "publish-gate-pre-push"]
+	event = pre-push
+	command = ~/bin/git-publish-gate pre-push
