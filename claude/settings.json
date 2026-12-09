@@ -165,6 +165,9 @@
   "deniedMcpServers": [
     {
       "serverName": "claude.ai memory-service"
+    },
+    {
+      "serverName": "plugin:chrome-devtools-mcp:chrome-devtools"
     }
   ],
   "hooks": {
@@ -373,16 +376,17 @@
     "ralph-loop@claude-plugins-official": false,
     "remember@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
     "typescript-lsp@claude-plugins-official": false,
     "ui-ux-pro-max@ui-ux-pro-max-skill": false,
     "claudex-loop@claudex-loop": true,
     "swift-lsp@claude-plugins-official": true,
     "mattpocock-skills@claude-plugins-official": true,
     "code-review@anthropic-plugin-directory": true,
-    "github@anthropic-plugin-directory": true,
+    "github@anthropic-plugin-directory": false,
     "chrome-devtools-mcp@claude-plugins-official": true,
-    "pr-review-toolkit@anthropic-plugin-directory": true
+    "pr-review-toolkit@anthropic-plugin-directory": true,
+    "brainstorming@synced": false
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -517,5 +521,10 @@
       "**Trusted repo**: ~ — no git remotes configured and no tracked files; this is the Claude Code starting directory but is not itself a populated git project",
       "**Org-specific CLIs**: None configured — routine non-standard CLIs observed: rtk, strings, uv, herdr, pmset, readlink, rmdir, setopt, test"
     ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   }
 }
