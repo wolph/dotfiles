@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Merge the shared Codex hooks from codex/hooks.shared.json into ~/.codex/hooks.json.
+
+Codex keeps machine-local hooks in that file too (ccmux, herdr), so it cannot
+be a symlink into the repo. This script adds each shared handler that is not
+there yet, matched on event, matcher and command, and leaves every other
+entry alone. A backup is written next to the target before any change.
+
+Codex runs a new or changed hook only after it was trusted: the TUI asks for
+that at its next start (review the hook, then trust it).
+
+Usage: sync-codex-hooks [TARGET]   (default: $CODEX_HOME/hooks.json or ~/.codex/hooks.json)
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+SHARED: Path = Path(__file__).resolve().parent.parent / "codex" / "hooks.shared.json"
+
+
+def default_target() -> Path:
+    home: str = os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex")
+    return Path(home) / "hooks.json"
+
+
+def handler_keys(groups: list[dict[str, Any]]) -> set[tuple[str | None, str]]:
+    return {
+        (group.get("matcher"), str(handler.get("command")))
+        for group in groups
+        for handler in group.get("hooks", [])
+    }
+
+
+def merge(target: dict[str, Any], shared: dict[str, Any]) -> int:
+    """Add the shared handlers to `target` in place. Returns how many were added."""
+    added: int = 0
+    events: dict[str, list[dict[str, Any]]] = target.setdefault("hooks", {})
+    for event, groups in shared.get("hooks", {}).items():
+        existing: list[dict[str, Any]] = events.setdefault(event, [])
+        present: set[tuple[str | None, str]] = handler_keys(existing)
+        for group in groups:
+            for handler in group.get("hooks", []):
+                key: tuple[str | None, str] = (group.get("matcher"), str(handler.get("command")))
+                if key in present:
+                    continue
+                entry: dict[str, Any] = {"hooks": [handler]}
+                if group.get("matcher") is not None:
+                    entry = {"matcher": group["matcher"], "hooks": [handler]}
+                existing.append(entry)
+                present.add(key)
+                added += 1
+    return added
+
+
+def main(argv: list[str]) -> int:
+    target: Path = Path(argv[1]) if len(argv) > 1 else default_target()
+    shared: dict[str, Any] = json.loads(SHARED.read_text())
+    current: dict[str, Any] = json.loads(target.read_text()) if target.exists() else {}
+    added: int = merge(current, shared)
+    if added == 0:
+        print(f"unchanged {target}")
+        return 0
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        backup: Path = target.with_name(f"{target.name}.bak-{time.strftime('%Y%m%dT%H%M%S')}")
+        shutil.copy2(target, backup)
+    target.write_text(json.dumps(current, indent=2) + "\n")
+    print(f"added {added} hook(s) to {target}: trust them at the next Codex start")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

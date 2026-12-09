@@ -103,6 +103,8 @@ ln -sf "$PWD/claude/hooks/bash-gate.sh" "$HOME/.claude/hooks/bash-gate.sh"
 # Codex rewrites its config.toml itself, so the shared keys are merged in
 # instead of linked. See codex/config.shared.toml.
 "$PWD/bin/sync-codex-config"
+# Codex hooks: the publish gate on Bash, merged into ~/.codex/hooks.json.
+"$PWD/bin/sync-codex-hooks"
 # herdr reads a plain TOML file and leaves comments alone, so it is linked.
 mkdir -p "$HOME/.config/herdr"
 ln -sfn "$PWD/herdr/config.toml" "$HOME/.config/herdr/config.toml"
