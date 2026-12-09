@@ -37,6 +37,8 @@ Every web change requires ALL of these steps:
 6. Check browser console for errors.
 7. Only after all screenshots confirm correctness, report the work as done.
 
+In Claude Code the `web-verifier` subagent runs these steps. Give it the URL, the changed components and the session scratchpad as capture directory. Its report is the evidence: a FAIL, or a step it could not run, means the work is not done.
+
 Why: full-page screenshots hide detail errors (wrong font weight, 1px misalignment, truncated text). Zoomed captures catch what full-page misses. This is the #1 source of false "done" claims.
 
 ## Project Override
@@ -227,6 +229,14 @@ draft. For Claude the restoring-author-voice skill carries the same list.
 
 - Default branch is always `master`, never `main` — for every repo, whether created, renamed, or configured.
   Why: personal convention; GitHub's post-2020 `main` default was never a choice the user made.
+- Planning and session notes (`docs/superpowers/`, `.scratch/`, `.superpowers/`, `.remember/`) are never committed to a public repository, and a pushed branch never carries an agent's namespace (`claude/`, `codex/`, `copilot/`, `gemini/`, `cursor/`). A repository counts as public until `git config publishgate.private true` says otherwise, and only the user sets that flag. No commit carries a `Co-Authored-By:` line, also not one that names a person: credit goes in the PR description, the changelog and the release notes.
+  Why: user instruction 2026-12-09. Planning notes were tracked in four public repositories, a `copilot/` branch stood on numpy-stl, and merged branches of python-utils carried attribution trailers.
+- Two gates enforce the rules above. The Bash gate in Claude Code denies the text, the bypasses and the commits and pushes that break them, and runs the git checks itself, so it holds on any git version. The git publish gate (commit-msg, pre-commit and pre-push hooks from the global git config) covers every other tool on a machine with git 2.54 or newer. A denial is fixed in the text, the staged paths or the branch name. Never work around one: no `--no-verify`, no `git -c hook.<name>.enabled=false`, no other git binary, no API call that does the same thing. When a denial looks wrong, stop and report it with the command and the reason it gave.
+  Why: user instruction 2026-12-09. A gate that an agent routes around protects nothing.
+- A cloud session (Claude Code on the web, a scheduled cloud task, Codex cloud, Copilot, Cursor) runs none of the gates, so never start one on a public repository. A GitHub ruleset on every public repository refuses branches in the five agent namespaces.
+  Why: user instruction 2026-12-09. A commit pushed from a cloud session is public at once and stays reachable by its hash.
+- Merging somebody else's PR needs a friendly comment first, the same as closing one: thank them and say what happens next. `gh pr close --comment` and `gh issue close --comment` close and comment in one call.
+  Why: user instruction 2026-12-09. A merge closes the PR, and the Bash gate denies one without the user's comment.
 
 ## Releases
 
@@ -278,8 +288,12 @@ a release. For Claude the release-python-package skill covers the same steps.
 
 - Python files are auto-formatted by a ruff hook on every edit (where configured). Do not manually run ruff or format Python code.
   Why: an automatic post-edit hook handles this. Manual formatting creates duplicate work.
-- Editing .env, .pem, .key, credentials, or secrets files is blocked by a pre-edit hook. Ask the user for explicit approval before attempting.
+- Editing `.env` files, `*.pem`, `*.key`, `*.p12`, `*.pfx`, SSH private keys (`id_rsa`, `id_ed25519`, `id_ecdsa`), credentials or secrets files is blocked by a pre-edit hook. Ask the user for explicit approval before attempting.
   Why: prevents accidental credential exposure. The hook will deny the edit regardless.
+- Creating a file on the Desktop is blocked by a hook. Temporary files go in the session scratchpad.
+  Why: user instruction 2026-12-09.
+- `~/.claude/settings.json` is a symlink into the dotfiles repository. Change the file it points at, in place. Never write a temporary file and move it over the link: that replaces the link with a regular file, and the settings stop following the repository.
+  Why: a session did exactly that on 2026-11-03 and the live file drifted from the repository for five weeks.
 - Prefer uv over pip. Prefer ruff over black/isort. Prefer pytest for testing.
   Why: these are the user's standard Python tools across projects.
 - Never use snap to install anything — not as a fallback, not when suggested by error messages. Use brew, official installer scripts, git, or npm instead.
