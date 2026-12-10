@@ -3,6 +3,7 @@
 
 # Local-only and generated artifacts
 AGENTS.md
+!/AGENTS.md
 *.log
 *.local
 *_local
