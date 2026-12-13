@@ -95,7 +95,6 @@ ln -sfn "$PWD/claude/settings.json" "$settings"
 ln -sf "$PWD/claude/statusline.js" "$HOME/.claude/statusline.js"
 ln -sf "$PWD/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 ln -sf "$PWD/claude/hooks/block-secrets.sh" "$HOME/.claude/hooks/block-secrets.sh"
-ln -sf "$PWD/claude/hooks/ask-user-notes.py" "$HOME/.claude/hooks/ask-user-notes.py"
 ln -sf "$PWD/claude/hooks/no-desktop-files.sh" "$HOME/.claude/hooks/no-desktop-files.sh"
 ln -sf "$PWD/claude/hooks/bash-gate.sh" "$HOME/.claude/hooks/bash-gate.sh"
 # Generate CLAUDE.md / AGENTS.md / GEMINI.md from the shared base + per-tool overrides.

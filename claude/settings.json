@@ -206,15 +206,6 @@
         ]
       },
       {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/ask-user-notes.py"
-          }
-        ]
-      },
-      {
         "matcher": "Write",
         "hooks": [
           {
