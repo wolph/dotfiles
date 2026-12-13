@@ -14,6 +14,10 @@ verify_tmux_version () {
     else
         tmux source-file "$tmux_home/tmux_1.9_down.conf"
     fi
+
+    if (( tmux_major > 3 || (tmux_major == 3 && tmux_minor >= 3) )) ; then
+        tmux source-file "$tmux_home/tmux_3.3_up.conf"
+    fi
 }
 
 verify_tmux_version
