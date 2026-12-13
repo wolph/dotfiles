@@ -84,21 +84,95 @@ CLAUDE_STATUSLINE_UPSTREAM='cat >/dev/null; printf UPSTREAM-LINE' run repo-alpha
 line1="$(sed -n 1p <<< "$out")"
 [ "$lines" = 2 ] && [ "$line1" = "UPSTREAM-LINE" ] && echo "ok upstream without trailing newline still gets its own row" || fail "upstream without newline: $out"
 
-# Without the override the script picks herdr when its binary exists and the
-# fallback command otherwise, so a machine without herdr still gets a line.
-out="$(printf '%s' "$INPUT" | env -u CLAUDE_STATUSLINE_UPSTREAM \
-    CLAUDE_STATUSLINE_HERDR_BIN="$TMPDIR/no-such-herdr" \
-    CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' \
-    CLAUDE_CODE_TASK_LIST_ID=repo-empty COLUMNS=80 bash "$SCRIPT" 2>&1)" || true
-[ "$out" = "FALLBACK-LINE" ] && echo "ok missing herdr binary uses the fallback line" || fail "missing herdr fallback: '$out'"
+# A host without the herdr binary gets nothing from the upstream command, and
+# the fallback command then supplies the first line.
+SILENT='cat >/dev/null; exit 127'
+CLAUDE_STATUSLINE_UPSTREAM="$SILENT" CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$lines" = 2 ] && [ "$line1" = "FALLBACK-LINE" ] && echo "ok silent upstream falls back" || fail "silent upstream: $out"
 
-printf '#!/bin/sh\ncat >/dev/null; echo HERDR-LINE\n' > "$TMPDIR/fake-herdr"
-chmod +x "$TMPDIR/fake-herdr"
-out="$(printf '%s' "$INPUT" | env -u CLAUDE_STATUSLINE_UPSTREAM \
-    CLAUDE_STATUSLINE_HERDR_BIN="$TMPDIR/fake-herdr" \
-    CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' \
-    CLAUDE_CODE_TASK_LIST_ID=repo-empty COLUMNS=80 bash "$SCRIPT" 2>&1)" || true
-[ "$out" = "HERDR-LINE" ] && echo "ok present herdr binary is preferred over the fallback" || fail "herdr preferred: '$out'"
+CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' run repo-alpha 80
+[[ "$out" != *FALLBACK-LINE* ]] && echo "ok working upstream skips the fallback" || fail "fallback ran next to upstream: $out"
+
+# The default upstream is the herdr plugin binary. Upstream renamed it from
+# herdr-agent-quota to herdr-agent-usage, so either name is accepted, and a
+# machine that still has the old binary keeps using it.
+B="$TMPDIR/herdr"
+mkdir -p "$B"
+fake_bin() {
+    cat > "$B/$1" <<EOF
+#!/bin/sh
+cat >/dev/null
+echo "$1 \$1 \$HERDR_PLUGIN_STATE_DIR"
+EOF
+    chmod +x "$B/$1"
+}
+STATE="$HOME/.local/state/herdr/plugins/herdr-agent-quota"
+
+CLAUDE_STATUSLINE_UPSTREAM='' CLAUDE_STATUSLINE_HERDR_DIR="$B" CLAUDE_STATUSLINE_FALLBACK='cat >/dev/null; echo FALLBACK-LINE' run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$line1" = "FALLBACK-LINE" ] && echo "ok no herdr binary falls back" || fail "no herdr binary: $out"
+
+fake_bin herdr-agent-usage
+CLAUDE_STATUSLINE_UPSTREAM='' CLAUDE_STATUSLINE_HERDR_DIR="$B" run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$line1" = "herdr-agent-usage claude-statusline $STATE" ] && echo "ok renamed herdr binary is found" || fail "renamed herdr binary: $out"
+
+fake_bin herdr-agent-quota
+CLAUDE_STATUSLINE_UPSTREAM='' CLAUDE_STATUSLINE_HERDR_DIR="$B" run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$line1" = "herdr-agent-quota claude-statusline $STATE" ] && echo "ok old herdr binary keeps priority" || fail "old herdr binary: $out"
+
+# Every status line tick makes the plugin start a detached watcher that polls
+# herdr. On a host without the herdr CLI that watcher has nothing to poll, so
+# the status line command switches the nudge off there.
+cat > "$B/herdr-agent-quota" <<'EOF'
+#!/bin/sh
+cat >/dev/null
+echo "nudge ${HERDR_AGENT_QUOTA_NO_WATCH_NUDGE:-on}"
+EOF
+path_without_herdr() {
+    local dir out="" IFS=:
+    for dir in $PATH; do
+        [ -x "$dir/herdr" ] || out="${out:+$out:}$dir"
+    done
+    printf '%s' "$out"
+}
+CLI="$TMPDIR/cli"
+mkdir -p "$CLI"
+printf '#!/bin/sh\n' > "$CLI/herdr"
+chmod +x "$CLI/herdr"
+
+PATH="$(path_without_herdr)" CLAUDE_STATUSLINE_UPSTREAM='' CLAUDE_STATUSLINE_HERDR_DIR="$B" run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$line1" = "nudge 1" ] && echo "ok no herdr CLI switches the watcher nudge off" || fail "nudge without herdr CLI: $out"
+
+PATH="$CLI:$PATH" CLAUDE_STATUSLINE_UPSTREAM='' CLAUDE_STATUSLINE_HERDR_DIR="$B" run repo-alpha 80
+line1="$(sed -n 1p <<< "$out")"
+[ "$line1" = "nudge on" ] && echo "ok a herdr CLI keeps the watcher nudge" || fail "nudge with herdr CLI: $out"
+
+# The default fallback is the node status line that install.sh links into
+# ~/.claude. Without usage-cache.json and refresh-quota.js there is no quota
+# source, so that line drops its Quota segment and starts no refresh.
+if command -v node >/dev/null 2>&1; then
+    H="$TMPDIR/home"
+    mkdir -p "$H/.claude"
+    ln -s "$ROOT/claude/statusline.js" "$H/.claude/statusline.js"
+
+    HOME="$H" CLAUDE_STATUSLINE_UPSTREAM="$SILENT" run repo-alpha 80
+    line1="$(sed -n 1p <<< "$out" | strip_ansi)"
+    [ "$lines" = 2 ] && [[ "$line1" == *"Ctx:"* ]] && echo "ok default fallback is statusline.js" || fail "default fallback: $out"
+    [[ "$line1" != *"Quota:"* ]] && echo "ok no quota source drops the Quota segment" || fail "dead Quota segment: $line1"
+    [ ! -e "$H/.claude/.refresh-lock" ] && echo "ok no refresh without refresh-quota.js" || fail "refresh lock written without a refresh script"
+
+    jq -n --argjson now "$(($(date +%s) * 1000))" \
+        '{last_refresh_ms: $now, five_hour: {utilization: 42}}' > "$H/.claude/usage-cache.json"
+    HOME="$H" CLAUDE_STATUSLINE_UPSTREAM="$SILENT" run repo-alpha 80
+    line1="$(sed -n 1p <<< "$out" | strip_ansi)"
+    [[ "$line1" == *"Quota:"*"42%"* ]] && echo "ok a usage cache keeps the Quota segment" || fail "quota with cache: $line1"
+else
+    echo "skip statusline.js checks: node is not installed"
+fi
 
 if [ "$failures" -ne 0 ]; then
     echo "$failures check(s) failed"

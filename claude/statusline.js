@@ -34,6 +34,8 @@ function readJSON(filepath) {
 
 // Spawn background refresh if cache is stale and no refresh in progress
 function maybeRefresh(cache) {
+  if (!fs.existsSync(REFRESH_SCRIPT)) return; // nothing to run on this host
+
   const age = cache ? Date.now() - (cache.last_refresh_ms || 0) : Infinity;
   if (age <= REFRESH_STALE_MS) return;
 
@@ -83,11 +85,13 @@ process.stdin.on("end", () => {
   const barColor = pct > 80 ? c.red : pct > 50 ? c.yellow : c.green;
   const ctxBar = `${c.gray}Ctx:${c.reset} ${barColor}${"▓".repeat(filled)}${c.darkgray}${"░".repeat(10 - filled)}${c.reset} ${barColor}${Math.round(pct)}%${c.reset}`;
 
-  // Quota bar from API usage cache
+  // Quota bar from API usage cache. A host with neither a cache nor the
+  // refresh script has no quota source, and the segment is left out.
   const usageCache = readJSON(USAGE_CACHE_PATH);
+  const hasQuotaSource = usageCache !== null || fs.existsSync(REFRESH_SCRIPT);
   maybeRefresh(usageCache);
 
-  let quotaStr;
+  let quotaStr = null;
   const cacheAge = usageCache ? Date.now() - (usageCache.last_refresh_ms || 0) : Infinity;
   if (usageCache && usageCache.five_hour && cacheAge < CACHE_MAX_AGE_MS) {
     const util = usageCache.five_hour.utilization;
@@ -109,7 +113,7 @@ process.stdin.on("end", () => {
     }
 
     quotaStr = `${c.gray}Quota:${c.reset} ${qBar} ${qColor}${qPct}%${c.reset}${countdown}`;
-  } else {
+  } else if (hasQuotaSource) {
     quotaStr = `${c.gray}Quota:${c.reset} ${c.darkgray}${"░".repeat(10)}${c.reset} ${c.darkgray}??%${c.reset}`;
   }
 
@@ -143,7 +147,7 @@ process.stdin.on("end", () => {
     durStr,
     linesStr,
     dirStr,
-  ];
+  ].filter((section) => section !== null);
 
   process.stdout.write(sections.join(` ${sep} `));
 });

@@ -6,13 +6,14 @@
 # ~/.claude/tasks/session-<first 8 of session_id>, or
 # ~/.claude/tasks/$CLAUDE_CODE_TASK_LIST_ID when something exported it.
 #
-# The upstream line comes from herdr-agent-quota when its binary exists and
-# from claude/statusline.js otherwise, so a machine without herdr still gets
-# a status line instead of a blank one.
+# A host without the herdr binary gets no output from the upstream command.
+# The fallback command then supplies the first line: the node status line
+# that install.sh links to ~/.claude/statusline.js.
 #
-# Overrides, for tests: CLAUDE_STATUSLINE_UPSTREAM (the upstream command,
-# run with bash -c and the JSON on its stdin), CLAUDE_STATUSLINE_HERDR_BIN,
-# CLAUDE_STATUSLINE_FALLBACK (the command without herdr) and CLAUDE_TASKS_DIR.
+# Overrides, for tests: CLAUDE_STATUSLINE_UPSTREAM and
+# CLAUDE_STATUSLINE_FALLBACK (each a command, run with bash -c and the JSON
+# on its stdin), CLAUDE_STATUSLINE_HERDR_DIR (the directory that holds the
+# herdr binary) and CLAUDE_TASKS_DIR.
 #
 # A later `herdr-agent-quota configure claude` run overwrites
 # statusLine.command in ~/.claude/settings.json with its own binary and backs
@@ -21,15 +22,31 @@
 # place to change when herdr changes its invocation.
 set -u
 
-HERDR_BIN="${CLAUDE_STATUSLINE_HERDR_BIN:-$HOME/workspace/herdr-agent-quota/target/release/herdr-agent-quota}"
+HERDR_DIR="${CLAUDE_STATUSLINE_HERDR_DIR:-$HOME/workspace/herdr-agent-quota/target/release}"
+HERDR_STATE_DIR="$HOME/.local/state/herdr/plugins/herdr-agent-quota"
+
+# Print the herdr status line command, or nothing on a host without the
+# binary. Upstream renamed the binary from herdr-agent-quota to
+# herdr-agent-usage, so a newer checkout builds the second name. A machine
+# that still has the first name keeps using it.
+#
+# Every run of the binary starts a detached watcher that polls herdr when
+# none is running. A host without the herdr CLI has nothing to poll, so the
+# command switches that nudge off there.
+herdr_command() {
+    local name nudge=""
+    command -v herdr >/dev/null 2>&1 || nudge="HERDR_AGENT_QUOTA_NO_WATCH_NUDGE=1 "
+    for name in herdr-agent-quota herdr-agent-usage; do
+        if [ -x "$HERDR_DIR/$name" ]; then
+            printf '%sHERDR_PLUGIN_STATE_DIR=%q %q claude-statusline' \
+                "$nudge" "$HERDR_STATE_DIR" "$HERDR_DIR/$name"
+            return
+        fi
+    done
+}
+
+UPSTREAM="${CLAUDE_STATUSLINE_UPSTREAM:-$(herdr_command)}"
 FALLBACK="${CLAUDE_STATUSLINE_FALLBACK:-node \"\$HOME/.claude/statusline.js\"}"
-if [ -n "${CLAUDE_STATUSLINE_UPSTREAM:-}" ]; then
-    UPSTREAM="$CLAUDE_STATUSLINE_UPSTREAM"
-elif [ -x "$HERDR_BIN" ]; then
-    UPSTREAM="HERDR_PLUGIN_STATE_DIR=\"\$HOME/.local/state/herdr/plugins/herdr-agent-quota\" \"$HERDR_BIN\" claude-statusline"
-else
-    UPSTREAM="$FALLBACK"
-fi
 TASKS_DIR="${CLAUDE_TASKS_DIR:-$HOME/.claude/tasks}"
 COLS="${COLUMNS:-80}"
 
@@ -39,9 +56,16 @@ RESET=$'\033[0m'
 
 input="$(cat)"
 
+# Print what a status line command writes when it gets the JSON on its stdin.
+# A command that fails or does not exist prints nothing.
+status_line() {
+    printf '%s' "$input" | bash -c "$1" 2>/dev/null || true
+}
+
 # Capture rather than stream: herdr prints its line without a trailing
 # newline, and the task line below must land on its own row.
-upstream_out="$(printf '%s' "$input" | bash -c "$UPSTREAM" 2>/dev/null || true)"
+upstream_out="$(status_line "$UPSTREAM")"
+[ -n "$upstream_out" ] || upstream_out="$(status_line "$FALLBACK")"
 [ -n "$upstream_out" ] && printf '%s\n' "$upstream_out"
 
 list_id="${CLAUDE_CODE_TASK_LIST_ID:-}"
