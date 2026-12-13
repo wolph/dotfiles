@@ -99,9 +99,6 @@ ln -sf "$PWD/claude/hooks/no-desktop-files.sh" "$HOME/.claude/hooks/no-desktop-f
 ln -sf "$PWD/claude/hooks/bash-gate.sh" "$HOME/.claude/hooks/bash-gate.sh"
 # Generate CLAUDE.md / AGENTS.md / GEMINI.md from the shared base + per-tool overrides.
 "$PWD/bin/sync-agent-config"
-# Codex rewrites its config.toml itself, so the shared keys are merged in
-# instead of linked. See codex/config.shared.toml.
-"$PWD/bin/sync-codex-config"
 # Codex hooks: the publish gate on Bash, merged into ~/.codex/hooks.json.
 "$PWD/bin/sync-codex-hooks"
 # herdr reads a plain TOML file and leaves comments alone, so it is linked.
@@ -246,6 +243,11 @@ fi
 if ! command -v uv > /dev/null 2>&1; then
     fetch https://astral.sh/uv/install.sh | sh
 fi
+
+# Codex rewrites its config.toml itself, so the shared keys are merged in
+# instead of linked. See codex/config.shared.toml. It runs after the uv
+# install because on Python 3.10 and older it re-runs itself under uv.
+"$PWD/bin/sync-codex-config"
 
 # fzf: brew where available, else the official git install into ~/.fzf
 # (zshrc sources ~/.fzf.zsh, vimrc probes ~/.fzf - both already wired).

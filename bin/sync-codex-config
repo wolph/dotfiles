@@ -17,9 +17,24 @@ import re
 import shutil
 import sys
 import time
-import tomllib
 from pathlib import Path
 from typing import Any
+
+# tomllib arrived in Python 3.11. On an older python3 (Ubuntu 22.04 ships
+# 3.10) the script runs itself again under a newer Python from uv. The
+# environment variable stops a second re-run when uv cannot provide one.
+REEXEC_FLAG: str = "SYNC_CODEX_CONFIG_REEXEC"
+try:
+    import tomllib
+except ModuleNotFoundError:
+    uv: str | None = shutil.which("uv")
+    if uv is None and (Path.home() / ".local/bin/uv").is_file():
+        uv = str(Path.home() / ".local/bin/uv")
+    if uv is None or os.environ.get(REEXEC_FLAG):
+        sys.exit("sync-codex-config: needs Python 3.11 or newer (tomllib), or uv to provide one")
+    os.environ[REEXEC_FLAG] = "1"
+    script: str = os.path.abspath(__file__)
+    os.execv(uv, [uv, "run", "-q", "--no-project", "--python", ">=3.11", "python", script, *sys.argv[1:]])
 
 HEADER_PATTERN: re.Pattern[str] = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 KEY_PATTERN: re.Pattern[str] = re.compile(r"^\s*([A-Za-z0-9_\-]+|\"[^\"]+\")\s*=")
