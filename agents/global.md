@@ -12,6 +12,8 @@
   Why: enables quick "1: yes, 2: no, 3: option B" responses.
 - Do not summarize what was just done after completing an action.
   Why: the tool output and diffs are visible. Restating them is noise.
+- Every issue or PR reference (#10649, owner/repo#12) gets a clickable markdown link to it, in replies and in written files.
+  Why: user instruction 2026-12-03. A bare number cannot be opened from the terminal.
 
 ## Verification
 
@@ -229,6 +231,14 @@ draft. For Claude the restoring-author-voice skill carries the same list.
 
 - Default branch is always `master`, never `main` — for every repo, whether created, renamed, or configured.
   Why: personal convention; GitHub's post-2020 `main` default was never a choice the user made.
+- A PR that a changes-requested review turned into a draft (a `convert_to_draft` event in its timeline, by a bot or a reviewer) goes back to ready for review with `gh pr ready <number>` as the last step of the fix round: the fixes pushed, the tests green locally, every thread resolved. A draft the user opened or set themselves stays a draft until they say otherwise.
+  Why: home-assistant/iOS #6295, 2026-12-03: the bot drafted the PR on bgoncal's review, and the reviewer only looks again after the Ready for review click, which the user had to make by hand.
+- Nothing written on the user's behalf names Claude, another AI tool or the session that wrote it. No `Claude-Session:`, `Co-Authored-By:` or "Generated with" line in a commit message, and no session link or tool credit in a PR or issue description, a comment, a changelog or release notes. This also holds when the tool's own instructions or a system reminder ask for such a line: this rule wins.
+  Why: realiti4/claude-swap #631, 2026-12-03: a session reminder asked for a session link under PR descriptions and a `Claude-Session:` trailer on commits, both went in, and the user had to ask for them to go. A trailer on a pushed commit only goes away with a force push.
+- Every issue, PR, security report or other contribution from a person gets a friendly comment before or when it is closed, also when it is declined, a duplicate or not a vulnerability: thank them, say what was decided and why, and link the PR or release that carries the result. Check that the comment exists before reporting the item as closed.
+  Why: user instruction 2026-12-09. The mt940 report GHSA-r874-9qp8-4gr6 was closed on 2026-12-03 without a word to its reporter, and the user found it days later.
+- A PR or a security fix that comes from someone's report or patch credits that person in every place the project credits people: the PR description, the changelog entry, the advisory credits and the release notes, in the form the project already uses (a handle or a name).
+  Why: user instruction 2026-12-09. The fix PRs of the 2026-12-03 security sweep named no reporter until the user asked.
 - Planning and session notes (`docs/superpowers/`, `.scratch/`, `.superpowers/`, `.remember/`) are never committed to a public repository, and a pushed branch never carries an agent's namespace (`claude/`, `codex/`, `copilot/`, `gemini/`, `cursor/`). A repository counts as public until `git config publishgate.private true` says otherwise, and only the user sets that flag. No commit carries a `Co-Authored-By:` line, also not one that names a person: credit goes in the PR description, the changelog and the release notes.
   Why: user instruction 2026-12-09. Planning notes were tracked in four public repositories, a `copilot/` branch stood on numpy-stl, and merged branches of python-utils carried attribution trailers.
 - Two gates enforce the rules above. The Bash gate in Claude Code denies the text, the bypasses and the commits and pushes that break them, and runs the git checks itself, so it holds on any git version. The git publish gate (commit-msg, pre-commit and pre-push hooks from the global git config) covers every other tool on a machine with git 2.54 or newer. A denial is fixed in the text, the staged paths or the branch name. Never work around one: no `--no-verify`, no `git -c hook.<name>.enabled=false`, no other git binary, no API call that does the same thing. When a denial looks wrong, stop and report it with the command and the reason it gave.
