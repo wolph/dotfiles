@@ -72,6 +72,13 @@
   the remote default branch.
   Why: these tools exist in Claude Code 2.1.312 and were unused because
   nothing named them.
+- A session inside an EnterWorktree worktree cannot run anything in the main
+  checkout: a guard built into Claude Code refuses it, `git -C` included, and
+  no setting lifts it for an interactive session. For a step there (pull,
+  image rebuild, deploy) leave first with ExitWorktree, `keep` while work
+  remains in the worktree and `remove` once every commit is on the remote.
+  Why: user instruction 2026-12-18. A pull in the main checkout was refused
+  after a worktree session, and the guard was never meant to stop that step.
 
 ## Resource lifetime
 
